@@ -29,7 +29,7 @@ jobs:
         include:
           - target: x86_64-unknown-linux-gnu
             name: linux-x86_64-gnu
-            runner: ubuntu-22.04
+            runner: ubuntu-latest
           - target: aarch64-unknown-linux-gnu
             name: linux-aarch64-gnu
             runner: ubuntu-24.04-arm
@@ -129,7 +129,7 @@ jobs:
   release:
     permissions:
       contents: write
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     needs:
       - build-linux
       - build-macos
@@ -159,33 +159,13 @@ jobs:
           path: ./temp-libs
           pattern: lib-*
 
-      - name: Prepare library assets and generate checksums
+      - name: Prepare library assets for release
         run: |
           mkdir -p ./release_assets
           cp ./temp-libs/lib-linux-x86_64-gnu/lib${{ env.LIB_NAME }}.so ./release_assets/lib${{ env.LIB_NAME }}-linux-x86_64-gnu.so
           cp ./temp-libs/lib-linux-aarch64-gnu/lib${{ env.LIB_NAME }}.so ./release_assets/lib${{ env.LIB_NAME }}-linux-aarch64-gnu.so
           cp ./temp-libs/lib-macos-aarch64/lib${{ env.LIB_NAME }}.dylib ./release_assets/lib${{ env.LIB_NAME }}-macos-aarch64.dylib
           cp ./temp-libs/lib-windows-x86_64/${{ env.LIB_NAME }}.dll ./release_assets/${{ env.LIB_NAME }}-windows-x86_64.dll
-          
-          cd ./release_assets
-          for file in *; do
-            if [ -f "$file" ]; then
-              sha256sum "$file" > "${file}.sha256"
-            fi
-          done
-
-      - name: Download library artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: ./temp-libs
-          pattern: lib-*
-
-      - name: Prepare library assets for release
-        run: |
-          cp ./temp-libs/lib-linux-x86_64-gnu/lib${{ env.LIB_NAME }}.so ./artifacts/lib${{ env.LIB_NAME }}-linux-x86_64-gnu.so
-          cp ./temp-libs/lib-linux-aarch64-gnu/lib${{ env.LIB_NAME }}.so ./artifacts/lib${{ env.LIB_NAME }}-linux-aarch64-gnu.so
-          cp ./temp-libs/lib-macos-aarch64/lib${{ env.LIB_NAME }}.dylib ./artifacts/lib${{ env.LIB_NAME }}-macos-aarch64.dylib
-          cp ./temp-libs/lib-windows-x86_64/${{ env.LIB_NAME }}.dll ./artifacts/${{ env.LIB_NAME }}-windows-x86_64.dll
 
       - name: Create release and upload assets
         uses: softprops/action-gh-release@v2
